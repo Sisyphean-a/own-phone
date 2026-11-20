@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 深色模式下的主题：原版 values-night 定义的夜间配色 -->
+    <style name="Theme.App" parent="@style/Theme.MaterialComponents.DayNight.DarkActionBar">
+        <item name="android:windowBackground">@color/window_background_night</item>
+        <item name="android:statusBarColor">@color/window_background_night</item>
+        <item name="android:navigationBarColor">@color/window_background_night</item>
+        <item name="bag_background">#131313</item>
+        <item name="colorOnPrimary">@color/black</item>
+        <item name="colorOnSecondary">@color/black</item>
+        <item name="colorPrimary">@color/primary_500</item>
+        <item name="colorPrimaryVariant">@color/primary_700</item>
+        <item name="colorSecondary">@color/primary_200</item>
+        <item name="colorSecondaryVariant">@color/secondary_200</item>
+    </style>
+</resources>

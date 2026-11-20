@@ -1,0 +1,18 @@
+# Android / Gradle
+.gradle/
+**/build/
+local.properties
+.idea/
+*.iml
+
+# Local generated analysis and design artifacts
+.codegraph/*
+!.codegraph/.gitignore
+.tmp/
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+
+# pi-subagents runtime artifacts
+.pi-subagents/

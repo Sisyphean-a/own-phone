@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="icon_size">40.0dp</dimen>
+    <dimen name="icon_size_50">50.0dp</dimen>
+    <dimen name="logo_size">66.0dp</dimen>
+    <dimen name="icon_margin">16.0dp</dimen>
+</resources>

@@ -1,0 +1,11 @@
+# Local workspace tooling
+/.codegraph/
+/.tmp/
+
+# Gradle/Android Studio local state
+.gradle/
+.kotlin/
+.idea/
+local.properties
+*.iml
+build/

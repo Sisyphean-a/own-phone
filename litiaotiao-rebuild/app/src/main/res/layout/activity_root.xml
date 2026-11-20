@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="12dp"
+            android:text="🌱 Root 增强"
+            android:textColor="?colorPrimary"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="24dp"
+            android:text="只简化授权与修复，跳广告仍使用原来的无障碍方案。不安装守护进程，不接管普通模式。"
+            android:textColor="?android:attr/textColorSecondary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/root_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="16dp"
+            android:text="正在验证 Root 权限…"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="16sp" />
+
+        <ProgressBar
+            android:id="@+id/root_progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:indeterminate="true" />
+
+        <TextView
+            android:id="@+id/root_initialize"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
+            android:gravity="center_vertical"
+            android:background="?attr/selectableItemBackground"
+            android:enabled="false"
+            android:paddingTop="16dp"
+            android:paddingBottom="16dp"
+            android:text="🌱 一键初始化"
+            android:textColor="?colorPrimary"
+            android:textSize="18sp" />
+
+        <TextView
+            android:id="@+id/root_repair"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
+            android:gravity="center_vertical"
+            android:background="?attr/selectableItemBackground"
+            android:enabled="false"
+            android:paddingTop="16dp"
+            android:paddingBottom="16dp"
+            android:text="🩺 检查并修复无障碍"
+            android:textColor="?colorPrimary"
+            android:textSize="18sp" />
+
+        <TextView
+            android:id="@+id/root_refresh"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:gravity="center_vertical"
+            android:background="?attr/selectableItemBackground"
+            android:enabled="false"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp"
+            android:text="↻ 刷新状态"
+            android:textColor="?colorSecondary"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/root_battery_remove"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:gravity="center_vertical"
+            android:background="?attr/selectableItemBackground"
+            android:enabled="false"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp"
+            android:text="撤销本应用的电池优化白名单"
+            android:textColor="?colorSecondary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/root_result"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="16dp"
+            android:paddingBottom="16dp"
+            android:textIsSelectable="true"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="16dp"
+            android:text="厂商的自启动、后台管理与最近任务锁定仍可能需要手动设置。电池白名单不是“永不杀后台”。\n\n无障碍与使用情况授权可在系统设置中撤销；修复只重绑已开启的本服务，不替你打开总开关。"
+            android:textColor="?android:attr/textColorSecondary"
+            android:textSize="13sp" />
+    </LinearLayout>
+</ScrollView>

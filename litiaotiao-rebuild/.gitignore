@@ -1,0 +1,15 @@
+# Gradle
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+# 构建产物
+*.apk
+*.aab
+*.keystore
+# 逆向工作区 / 临时文件
+.tmp/
+*.log
+*.hprof
+.codegraph

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="18.0dp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent">
+        <TextView android:textColor="#cfd2cd" android:id="@id/item_thoughts" android:padding="18.0dp" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="一点心里话" />
+        <TextView android:textColor="#cfd2cd" android:id="@id/item_tools" android:padding="18.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="哆啦百宝袋" />
+        <TextView android:textColor="#cfd2cd" android:id="@id/item_wechat_ad" android:padding="18.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <TextView android:textColor="#cfd2cd" android:id="@+id/item_root" android:padding="18.0dp" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌱 Root 增强" />
+        <TextView android:textColor="#cfd2cd" android:id="@id/item_settings" android:padding="18.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🥝 设置" />
+    </LinearLayout>
+    <TextView android:textStyle="bold" android:textColor="?colorSecondary" android:id="@id/item_tips" android:padding="10.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="重要提示" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toStartOf="@id/guideline_vertical_more" app:layout_constraintTop_toTopOf="parent" />
+    <androidx.constraintlayout.widget.Guideline android:orientation="horizontal" android:id="@id/guideline_horizontal_more" android:layout_width="wrap_content" android:layout_height="wrap_content" app:layout_constraintGuide_percent="0.5" />
+    <androidx.constraintlayout.widget.Guideline android:orientation="vertical" android:id="@id/guideline_vertical_more" android:layout_width="wrap_content" android:layout_height="wrap_content" app:layout_constraintGuide_percent="0.5" />
+</androidx.constraintlayout.widget.ConstraintLayout>

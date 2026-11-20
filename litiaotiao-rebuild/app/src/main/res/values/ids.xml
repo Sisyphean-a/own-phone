@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item type="id" name="input_rule_id" />
+    <item type="id" name="input_rule_action" />
+    <item type="id" name="toggle_back_action" />
+    <item type="id" name="switch_treasure_bag_item" />
+    <item type="id" name="text_treasure_bag_title" />
+    <item type="id" name="text_treasure_bag_content" />
+    <item type="id" name="icon_app_item" />
+    <item type="id" name="name_app_item" />
+    <item type="id" name="detail_app_item" />
+    <item type="id" name="list_apps" />
+    <item type="id" name="button_search" />
+    <item type="id" name="icon_app_setting" />
+    <item type="id" name="switch_skip_app" />
+    <item type="id" name="switch_teen_popup" />
+    <item type="id" name="switch_round_countdown" />
+    <item type="id" name="switch_gesture_click" />
+    <item type="id" name="button_add_rule" />
+    <item type="id" name="switch_main" />
+    <item type="id" name="button_more" />
+    <item type="id" name="logo_main" />
+    <item type="id" name="item_settings" />
+    <item type="id" name="item_tools" />
+    <item type="id" name="item_wechat_ad" />
+    <item type="id" name="item_tips" />
+    <item type="id" name="guideline_item_app_info" />
+    <item type="id" name="item_rule_import" />
+    <item type="id" name="item_rule_export" />
+    <item type="id" name="list_treasure_bag" />
+    <item type="id" name="guideline_vertical_app_setting" />
+    <item type="id" name="item_thoughts" />
+    <item type="id" name="guideline_horizontal_more" />
+    <item type="id" name="guideline_horizontal_app_setting" />
+    <item type="id" name="guideline_vertical_more" />
+</resources>

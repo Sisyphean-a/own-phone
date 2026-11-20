@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">李跳跳</string>
+    <string name="accessibility_service_label">♥李跳跳2.3</string>
+    <string name="accessibility_service_description">"🌈🌈🌈️
+--------------
+我的作用：旨在帮助用户跳过那些被工信部提名的，影响用户体验的开屏广告和弹窗。
+--------------
+用户须知：李跳跳是一个不联网的单机应用凑字数，不会也没办法泄露你的任何隐私。
+--------------
+
+
+🐟🐠🐟"</string>
+    <string name="click_way">click_way</string>
+    <string name="ltt_service">ltt_service</string>
+    <string name="whitelist_all_apps">whitelist_all_apps</string>
+    <string name="node_whitelist">node_whitelist</string>
+    <string name="popup_rules">popup_rules</string>
+    <string name="filter_young_popups">filter_young_popups</string>
+    <string name="big_smart_pg">big_smart_pg</string>
+    <string name="ltt_suggestions_a">ltt_suggestions_a</string>
+    <string name="is_main_switch_on">is_main_switch_on</string>
+    <string name="skip_wechat_app_ad">skip_wechat_app_ad</string>
+    <string name="toast_text">toast_text</string>
+    <string name="ltt_tips_a">ltt_tips_a</string>
+    <string name="show_all_apps">show_all_apps</string>
+    <string name="delay">delay</string>
+    <string name="keywords_append">keywords_append</string>
+    <string name="reverse_traversal">reverse_traversal</string>
+    <string name="filter_invisible_nodes">filter_invisible_nodes</string>
+    <string name="layout_paths">DOCC</string>
+    <string name="filter_default">filter_default</string>
+    <string name="keywords">keywords</string>
+    <string name="max_desc_length">max_desc_length</string>
+    <string name="clicks">clicks</string>
+    <string name="filter_collection_nodes">filter_collection_nodes</string>
+    <string name="timeout">timeout</string>
+    <string name="try_times">try_times</string>
+    <string name="max_text_length">max_text_length</string>
+    <string name="task_type">task_type</string>
+    <string name="search_times_popup">search_times_popup</string>
+    <string name="adjust_search_times_popup">unite_popup_rules</string>
+    <string name="search_interval_popup">search_interval_popup</string>
+    <string name="delay_popup">delay_popup</string>
+    <string name="click_way_popup">click_way_popup</string>
+    <string name="texts_task2">texts_task2</string>
+    <string name="is_user_check">is_user_check</string>
+    <string name="search_interval">search_interval</string>
+    <string name="click_times">click_times</string>
+    <string name="hide_toast">hide_toast</string>
+    <string name="foreground_service_message">fs_message</string>
+    <string name="ignore_view_clicked">IGNORE_TYPE_VIEW_CLICKED</string>
+    <string name="foreground_service">foreground_service</string>
+    <string name="volume_mode">volume_mode</string>
+    <string name="was_on_service_connected">was_on_service_connected</string>
+    <string name="app_version_name">app_version_name</string>
+    <string name="exclude_from_recents">exclude_from_recents</string>
+</resources>

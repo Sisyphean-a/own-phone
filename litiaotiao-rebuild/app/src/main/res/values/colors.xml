@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#217257</color>
+    <color name="black">#ff000000</color>
+    <color name="white">#ffffffff</color>
+    <color name="window_background_night">#121212</color>
+
+    <color name="primary_200">#50af85</color>
+    <color name="primary_500">#217257</color>
+    <color name="primary_700">#00522f</color>
+    <color name="secondary_200">#e35183</color>
+    <color name="secondary_500">#ad1457</color>
+    <color name="secondary_700">#78002e</color>
+</resources>
