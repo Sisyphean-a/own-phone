@@ -4,11 +4,10 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Typeface
+import app.jizhi.lite.ui.Typefaces
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
-import app.jizhi.lite.data.Quote
 import kotlin.math.max
 
 /**
@@ -17,17 +16,7 @@ import kotlin.math.max
  */
 object WidgetRenderer {
 
-    private var typeface: Typeface? = null
-
-    fun face(ctx: Context): Typeface = typeface ?: run {
-        val t = try {
-            Typeface.createFromAsset(ctx.assets, "fonts/ming.otf")
-        } catch (e: Throwable) {
-            Typeface.SERIF
-        }
-        typeface = t
-        t
-    }
+    fun face(ctx: Context) = Typefaces.ming(ctx)
 
     /**
      * @param pxWidth 目标画布宽度（像素）。传 0 表示按单行自适应。

@@ -5,6 +5,9 @@
     <string name="tab_writers">作者</string>
     <string name="search_hint">搜索篇名、作者或朝代</string>
     <string name="empty">没有找到</string>
+    <string name="loading">正在加载…</string>
+    <string name="load_failed">加载失败</string>
+    <string name="load_failed_retry">加载失败，点此重试</string>
     <string name="back">返回</string>
     <string name="change_quote">换一句</string>
     <string name="widget_refreshed">小组件已更换</string>

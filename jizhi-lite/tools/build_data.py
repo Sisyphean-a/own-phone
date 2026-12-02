@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """从几枝原始库导出简体诗词数据 + 子集化明朝体字体。
 名句与篇目的关联在构建期算好，运行时直接取 workId。"""
-import sqlite3, json, zlib, os, sys, re, collections
+import sqlite3, os, sys, re, collections
+from library_data import write_library
 import argparse
 from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -86,14 +87,8 @@ for r in c.execute("select * from sentence"):
     if wid: linked += 1
     quotes.append({"id": d["_id"], "text": text, "source": src, "workId": wid})
 
-def dump(name, obj):
-    raw = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-    comp = zlib.compress(raw, 9)
-    with open(os.path.join(ASSETS, name + ".json.z"), "wb") as f:
-        f.write(comp)
-    print("%-9s items=%-6d z=%12s" % (name, len(obj), format(len(comp), ",")))
-
-dump("works", works); dump("quotes", quotes); dump("writers", writers)
+write_library(ASSETS / "library.db", works, writers, quotes)
+print("library.db: 篇目=%d 作者=%d 名句=%d" % (len(works), len(writers), len(quotes)))
 print("名句已关联篇目: %d / %d (%.1f%%)" % (linked, len(quotes), linked / max(1, len(quotes)) * 100))
 
 # ---------- 字体 ----------

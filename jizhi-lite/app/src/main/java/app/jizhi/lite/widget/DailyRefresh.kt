@@ -1,6 +1,8 @@
 package app.jizhi.lite.widget
 
 import android.app.AlarmManager
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -16,6 +18,12 @@ object DailyRefresh {
     private const val ACTION_DAILY = "app.jizhi.lite.WIDGET_DAILY"
 
     fun schedule(ctx: Context) {
+        val ids = AppWidgetManager.getInstance(ctx).getAppWidgetIds(
+            ComponentName(ctx, PoemWidgetProvider::class.java))
+        if (ids.isEmpty()) {
+            cancel(ctx)
+            return
+        }
         val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val pi = pending(ctx)
         val next = Calendar.getInstance().apply {
@@ -38,6 +46,11 @@ object DailyRefresh {
         }
     }
 
+    fun cancel(ctx: Context) {
+        val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        am.cancel(pending(ctx))
+    }
+
     private fun pending(ctx: Context): PendingIntent {
         val i = Intent(ctx, DailyReceiver::class.java).apply {
             action = ACTION_DAILY
@@ -50,7 +63,12 @@ object DailyRefresh {
 
 class DailyReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
-        PoemWidgetProvider.refreshAll(ctx)
-        DailyRefresh.schedule(ctx)
+        WidgetTasks.execute(ctx, goAsync()) { app ->
+            try {
+                PoemWidgetProvider.refreshAll(app)
+            } finally {
+                DailyRefresh.schedule(app)
+            }
+        }
     }
 }

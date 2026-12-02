@@ -1,114 +1,105 @@
 package app.jizhi.lite.data
 
 import android.content.Context
-import org.json.JSONArray
-import java.util.zip.Inflater
-import kotlin.concurrent.Volatile
+import android.database.sqlite.SQLiteDatabase
+import java.io.File
+import java.io.IOException
 
+/** 内置库只读打开；仅缓存列表索引，正文和名句按行查询。调用方须在后台执行。 */
 object Repository {
+    private var db: SQLiteDatabase? = null
+    private var workRows: List<Row>? = null
+    private var writerRows: List<Row>? = null
 
-    @Volatile private var loaded = false
-
-    lateinit var works: List<Work> private set
-    lateinit var quotes: List<Quote> private set
-    lateinit var writers: List<Writer> private set
-    lateinit var rows: List<Row> private set
-
-    data class Row(val index: Int, val title: String, val subtitle: String, val isHeader: Boolean = false)
-
-    private val idToIndex = HashMap<String, Int>()
-
-    /** 名句关联到的篇目下标，找不到返回 -1。 */
-    fun indexOfWork(workId: String): Int {
-        if (workId.isBlank()) return -1
-        return idToIndex[workId] ?: -1
+    @Synchronized
+    private fun database(ctx: Context): SQLiteDatabase {
+        db?.let { return it }
+        val app = ctx.applicationContext
+        val update = app.packageManager.getPackageInfo(app.packageName, 0).lastUpdateTime
+        val directory = File(app.cacheDir, "poetry-library")
+        check(directory.isDirectory || directory.mkdirs()) { "无法创建诗文缓存目录" }
+        val destination = File(directory, "library-$update.db")
+        if (!destination.exists()) {
+            val temporary = File(directory, "library.tmp")
+            try {
+                app.assets.open("library.db").use { input ->
+                    temporary.outputStream().use { output -> input.copyTo(output) }
+                }
+                if (!temporary.renameTo(destination)) throw IOException("无法安装内置诗文库")
+            } finally {
+                temporary.delete()
+            }
+        }
+        val opened = SQLiteDatabase.openDatabase(
+            destination.path, null,
+            SQLiteDatabase.OPEN_READONLY or SQLiteDatabase.NO_LOCALIZED_COLLATORS,
+        )
+        db = opened
+        // 缓存可重建；升级后仅保留本安装版本的副本，不修改用户的名句状态。
+        directory.listFiles()?.filter { it != destination }?.forEach { it.delete() }
+        return opened
     }
 
     @Synchronized
-    fun ensure(ctx: Context) {
-        if (loaded) return
-        val app = ctx.applicationContext
-        works = readArray(app, "works.json.z") { Work.from(it) }
-        quotes = readArray(app, "quotes.json.z") { Quote.from(it) }
-        writers = readArray(app, "writers.json.z") { Writer.from(it) }
-        rows = works.mapIndexed { i, w ->
-            idToIndex[w.id] = i
-            Row(i, w.title, listOf(w.dynasty, w.writer).filter { it.isNotBlank() }.joinToString(" · "))
-        }
-        loaded = true
-    }
-
-    private fun <T> readArray(ctx: Context, name: String, map: (org.json.JSONObject) -> T): List<T> {
-        val raw = ctx.assets.open(name).use { it.readBytes() }
-        val arr = JSONArray(String(inflate(raw), Charsets.UTF_8))
-        val out = ArrayList<T>(arr.length())
-        for (i in 0 until arr.length()) out.add(map(arr.getJSONObject(i)))
-        return out
-    }
-
-    private fun inflate(src: ByteArray): ByteArray {
-        val inf = Inflater()
-        inf.setInput(src)
-        val buf = ByteArray(1 shl 16)
-        val out = java.io.ByteArrayOutputStream(src.size * 3)
-        while (!inf.finished()) {
-            val n = inf.inflate(buf)
-            if (n == 0) {
-                if (inf.needsInput() || inf.needsDictionary()) break
-            } else out.write(buf, 0, n)
-        }
-        inf.end()
-        return out.toByteArray()
-    }
-
-    /** 作品搜索，带分组标题：篇名命中 / 作者朝代命中。 */
-    fun searchGrouped(q: String): List<Row> {
-        val k = q.trim()
-        if (k.isEmpty()) return rows
-        val titleHit = ArrayList<Row>()
-        val metaHit = ArrayList<Row>()
-        for (r in rows) {
-            when {
-                r.title.contains(k, true) -> titleHit.add(r)
-                r.subtitle.contains(k, true) -> metaHit.add(r)
+    private fun works(ctx: Context): List<Row> {
+        workRows?.let { return it }
+        val rows = database(ctx).rawQuery(
+            "SELECT position, title, dynasty, writer FROM works ORDER BY position", null,
+        ).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) {
+                    add(Row(cursor.getInt(0), cursor.getString(1),
+                        listOf(cursor.getString(2), cursor.getString(3))
+                            .filter { it.isNotBlank() }.joinToString(" · ")))
+                }
             }
         }
-        val out = ArrayList<Row>(titleHit.size + metaHit.size + 2)
-        if (titleHit.isNotEmpty()) {
-            out.add(Row(-1, "篇名 " + titleHit.size, "", true))
-            out.addAll(titleHit)
-        }
-        if (metaHit.isNotEmpty()) {
-            out.add(Row(-1, "作者朝代 " + metaHit.size, "", true))
-            out.addAll(metaHit)
-        }
-        return out
+        workRows = rows
+        return rows
     }
 
-    /** 作者搜索，带分组标题：姓名命中 / 简介提及。 */
-    fun searchWritersGrouped(q: String): List<Row> {
-        val k = q.trim()
-        if (k.isEmpty()) return writers.map { Row(-1, it.name, it.intro.trim()) }
-        val exact = ArrayList<Writer>()
-        val nameHit = ArrayList<Writer>()
-        val introHit = ArrayList<Writer>()
-        for (w in writers) {
-            when {
-                w.name == k -> exact.add(w)
-                w.name.contains(k, true) -> nameHit.add(w)
-                w.intro.contains(k, true) -> introHit.add(w)
+    @Synchronized
+    private fun writers(ctx: Context): List<Row> {
+        writerRows?.let { return it }
+        val rows = database(ctx).rawQuery(
+            "SELECT name, intro FROM writers ORDER BY position", null,
+        ).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) add(Row(-1, cursor.getString(0), cursor.getString(1).trim()))
             }
         }
-        val out = ArrayList<Row>()
-        val nameGroup = exact + nameHit
-        if (nameGroup.isNotEmpty()) {
-            out.add(Row(-1, "作者 " + nameGroup.size, "", true))
-            nameGroup.forEach { out.add(Row(-1, it.name, it.intro.trim())) }
+        writerRows = rows
+        return rows
+    }
+
+    fun searchGrouped(ctx: Context, query: String): List<Row> = CatalogSearch.works(works(ctx), query)
+
+    fun searchWritersGrouped(ctx: Context, query: String): List<Row> = CatalogSearch.writers(writers(ctx), query)
+
+    fun work(ctx: Context, index: Int = -1, workId: String? = null): Work? {
+        val byId = !workId.isNullOrBlank()
+        val condition = if (byId) "id = ? ORDER BY position DESC LIMIT 1" else "position = ?"
+        val argument = if (byId) workId!! else index.toString()
+        return database(ctx).rawQuery(
+            "SELECT id, title, dynasty, writer, content, translation FROM works WHERE $condition",
+            arrayOf(argument),
+        ).use { cursor ->
+            if (!cursor.moveToFirst()) null else Work(
+                cursor.getString(0), cursor.getString(1), cursor.getString(2),
+                cursor.getString(3), cursor.getString(4), cursor.getString(5),
+            )
         }
-        if (introHit.isNotEmpty()) {
-            out.add(Row(-1, "简介提及 " + introHit.size, "", true))
-            introHit.forEach { out.add(Row(-1, it.name, it.intro.trim())) }
-        }
-        return out
+    }
+
+    fun quoteCount(ctx: Context): Int = database(ctx).rawQuery("SELECT COUNT(*) FROM quotes", null).use {
+        it.moveToFirst()
+        it.getInt(0)
+    }
+
+    fun quote(ctx: Context, index: Int): Quote = database(ctx).rawQuery(
+        "SELECT id, text, source, workId FROM quotes WHERE position = ?", arrayOf(index.toString()),
+    ).use {
+        check(it.moveToFirst()) { "名句下标不存在：$index" }
+        Quote(it.getString(0), it.getString(1), it.getString(2), it.getString(3))
     }
 }

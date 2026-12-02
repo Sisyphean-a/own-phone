@@ -26,6 +26,7 @@ class MingTextView @JvmOverloads constructor(
 object Typefaces {
     @Volatile private var cached: android.graphics.Typeface? = null
 
+    @Synchronized
     fun ming(ctx: Context): android.graphics.Typeface {
         cached?.let { return it }
         val t = try {

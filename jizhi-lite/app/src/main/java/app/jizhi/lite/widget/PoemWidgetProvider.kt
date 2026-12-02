@@ -12,36 +12,59 @@ import android.text.Layout
 import android.widget.RemoteViews
 import app.jizhi.lite.DetailActivity
 import app.jizhi.lite.R
+import app.jizhi.lite.data.Quote
+import java.util.concurrent.ConcurrentHashMap
 
 class PoemWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) {
-        ids.forEach { render(ctx, mgr, it) }
+        WidgetTasks.execute(ctx, goAsync()) { app ->
+            val quote = QuoteStore.current(app)
+            ids.forEach { render(app, mgr, it, quote, force = true) }
+            DailyRefresh.schedule(app)
+        }
     }
 
     override fun onAppWidgetOptionsChanged(ctx: Context, mgr: AppWidgetManager, id: Int, newOptions: Bundle) {
-        render(ctx, mgr, id)
+        WidgetTasks.execute(ctx, goAsync()) { app -> render(app, mgr, id) }
+    }
+
+    override fun onDeleted(ctx: Context, ids: IntArray) {
+        ids.forEach { rendered.remove(it) }
+    }
+
+    override fun onDisabled(ctx: Context) {
+        rendered.clear()
+        DailyRefresh.cancel(ctx)
     }
 
     override fun onReceive(ctx: Context, intent: Intent) {
-        super.onReceive(ctx, intent)
         if (intent.action == ACTION_NEXT) {
-            QuoteStore.next(ctx)
-            refreshAll(ctx)
+            WidgetTasks.execute(ctx, goAsync()) { app ->
+                QuoteStore.next(app)
+                refreshAll(app)
+            }
+        } else {
+            super.onReceive(ctx, intent)
         }
     }
 
     companion object {
         const val ACTION_NEXT = "app.jizhi.lite.WIDGET_NEXT"
+        private data class RenderKey(val quote: Quote, val width: Int, val bodySp: Float, val scale: Float)
+        private val rendered = ConcurrentHashMap<Int, RenderKey>()
 
         fun refreshAll(ctx: Context) {
             val mgr = AppWidgetManager.getInstance(ctx)
             val ids = mgr.getAppWidgetIds(ComponentName(ctx, PoemWidgetProvider::class.java))
-            ids.forEach { render(ctx, mgr, it) }
+            if (ids.isEmpty()) return
+            val quote = QuoteStore.current(ctx)
+            ids.forEach { render(ctx, mgr, it, quote) }
         }
 
-        fun render(ctx: Context, mgr: AppWidgetManager, id: Int) {
-            val q = try { QuoteStore.current(ctx) } catch (e: Throwable) { return }
+        fun render(ctx: Context, mgr: AppWidgetManager, id: Int,
+                   quote: Quote = QuoteStore.current(ctx), force: Boolean = false) {
+            val q = quote
             val opts = mgr.getAppWidgetOptions(id)
             val minW = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
             val dm = ctx.resources.displayMetrics
@@ -53,6 +76,8 @@ class PoemWidgetProvider : AppWidgetProvider() {
                 minW >= 220 -> 15f
                 else -> 13f
             }
+            val key = RenderKey(q, textWidth, bodySp, dm.scaledDensity)
+            if (!force && rendered[id] == key) return
             val views = RemoteViews(ctx.packageName, R.layout.widget_poem)
 
             views.setImageViewBitmap(
@@ -76,6 +101,7 @@ class PoemWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widgetBody, nextIntent(ctx))
             views.setOnClickPendingIntent(R.id.widgetSource, openIntent(ctx, q.workId))
             mgr.updateAppWidget(id, views)
+            rendered[id] = key
         }
 
         private fun nextIntent(ctx: Context): PendingIntent {
@@ -87,7 +113,7 @@ class PoemWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         }
 
-        /** 带上名句对应的篇目 id；requestCode 用 startup 保证换句后 pendingIntent 会重建。 */
+        /** 将篇目 ID 放入 data，避免不同篇目的跳转复用同一 PendingIntent。 */
         private fun openIntent(ctx: Context, workId: String): PendingIntent {
             val i = Intent(ctx, DetailActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK

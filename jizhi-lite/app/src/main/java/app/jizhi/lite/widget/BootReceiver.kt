@@ -10,8 +10,10 @@ class BootReceiver : BroadcastReceiver() {
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED,
             "android.intent.action.QUICKBOOT_POWERON" -> {
-                DailyRefresh.schedule(ctx)
-                PoemWidgetProvider.refreshAll(ctx)
+                WidgetTasks.execute(ctx, goAsync()) { app ->
+                    DailyRefresh.schedule(app)
+                    PoemWidgetProvider.refreshAll(app)
+                }
             }
         }
     }
