@@ -23,8 +23,7 @@ class DetailActivity : AppCompatActivity() {
             setText(R.string.loading)
             setOnClickListener(null)
         }
-        findViewById<View>(R.id.tvTranslation).visibility = View.GONE
-        findViewById<View>(R.id.divider).visibility = View.GONE
+        findViewById<View>(R.id.translationSection).visibility = View.GONE
         val app = applicationContext
         val workId = intent.getStringExtra(EXTRA_WORK_ID)
         val index = intent.getIntExtra(EXTRA_INDEX, 0)
@@ -49,11 +48,8 @@ class DetailActivity : AppCompatActivity() {
             listOf(work.dynasty, work.writer).filter { it.isNotBlank() }.joinToString(" · ")
         findViewById<TextView>(R.id.tvContent).text = work.content.trim()
         if (work.translation.isNotBlank()) {
-            findViewById<TextView>(R.id.tvTranslation).apply {
-                text = work.translation.trim()
-                visibility = View.VISIBLE
-            }
-            findViewById<View>(R.id.divider).visibility = View.VISIBLE
+            findViewById<TextView>(R.id.tvTranslation).text = work.translation.trim()
+            findViewById<View>(R.id.translationSection).visibility = View.VISIBLE
         }
     }
 
