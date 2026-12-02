@@ -9,3 +9,12 @@
 local.properties
 *.iml
 build/
+
+# Python local state
+__pycache__/
+*.pyc
+
+# Jizhi Lite local signing material
+/jizhi-lite/keystore.properties
+/jizhi-lite/app/*.jks
+/jizhi-lite/app/*.keystore

@@ -11,3 +11,4 @@
 | [context:offline-encyclopedia](contexts/offline-encyclopedia.md) | [valley-dex](../architecture/packages/valley-dex.md)；[valley-dex-baselineprofile](../architecture/packages/valley-dex-baselineprofile.md) 仅覆盖性能场景 | 玩家事实、语义目录、搜索、详情和个人连续性；性能模块仅在场景依赖图鉴语义时加载本页 |
 | [context:ad-skipping](contexts/ad-skipping.md) | [litiaotiao-rebuild](../architecture/packages/litiaotiao-rebuild.md) | 普通应用的节点匹配、默认规则、用户规则与弹窗规则 |
 | [context:wechat-mini-ad](contexts/wechat-mini-ad.md) | [litiaotiao-rebuild](../architecture/packages/litiaotiao-rebuild.md) | 前台小程序、截图识别、广告帧与回看 |
+| [context:poetry-reading](contexts/poetry-reading.md) | [jizhi-lite](../architecture/packages/jizhi-lite.md) | 篇目、作者、名句关联、每日一句与桌面小组件 |

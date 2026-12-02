@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="?android:attr/selectableItemBackground"
+    android:paddingStart="20dp" android:paddingEnd="20dp"
+    android:paddingTop="13dp" android:paddingBottom="13dp">
+
+    <app.jizhi.lite.ui.MingTextView
+        android:id="@+id/rowTitle"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="@color/ink"
+        android:textSize="17sp"
+        android:maxLines="2"
+        android:ellipsize="end" />
+
+    <app.jizhi.lite.ui.MingTextView
+        android:id="@+id/rowSub"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:lineSpacingMultiplier="1.3"
+        android:textColor="@color/ink_faint"
+        android:textSize="12sp" />
+</LinearLayout>

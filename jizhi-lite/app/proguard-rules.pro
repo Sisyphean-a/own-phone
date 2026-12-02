@@ -1,0 +1,2 @@
+-keep class app.jizhi.lite.data.** { *; }
+-dontwarn org.jetbrains.annotations.**

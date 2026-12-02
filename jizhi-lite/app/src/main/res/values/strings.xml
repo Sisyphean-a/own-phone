@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">几枝</string>
+    <string name="tab_works">篇目</string>
+    <string name="tab_writers">作者</string>
+    <string name="search_hint">搜索篇名、作者或朝代</string>
+    <string name="empty">没有找到</string>
+    <string name="back">返回</string>
+    <string name="change_quote">换一句</string>
+    <string name="widget_refreshed">小组件已更换</string>
+    <string name="widget_desc">桌面上的一句古诗</string>
+    <string name="quote_body">诗句</string>
+    <string name="quote_source">出处</string>
+    <string name="no_work">未找到对应篇目</string>
+</resources>
