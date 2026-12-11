@@ -12,3 +12,4 @@
 | [context:ad-skipping](contexts/ad-skipping.md) | [litiaotiao-rebuild](../architecture/packages/litiaotiao-rebuild.md) | 普通应用的节点匹配、默认规则、用户规则与弹窗规则 |
 | [context:wechat-mini-ad](contexts/wechat-mini-ad.md) | [litiaotiao-rebuild](../architecture/packages/litiaotiao-rebuild.md) | 前台小程序、截图识别、广告帧与回看 |
 | [context:poetry-reading](contexts/poetry-reading.md) | [jizhi-lite](../architecture/packages/jizhi-lite.md) | 篇目、作者、名句关联、每日一句与桌面小组件 |
+| [context:clipboard-transfer](contexts/clipboard-transfer.md) | [syncclipboard-mobile](../architecture/packages/syncclipboard-mobile.md) | 手动传输、远端剪贴板与本机历史的边界 |

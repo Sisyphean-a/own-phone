@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">SyncClipboard</string>
+    <string name="upload_tile">上传剪贴板</string>
+    <string name="download_tile">下载剪贴板</string>
+    <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>
