@@ -89,8 +89,10 @@ private enum class Page(val title: String, val icon: Int) {
 internal fun MainScreen(
     model: SyncViewModel,
     uploadClipboard: () -> Unit,
+    downloadClipboard: () -> Unit,
     pickImage: () -> Unit,
     pickFile: () -> Unit,
+    addTile: ((Direction) -> Unit)?,
     save: (Entry) -> Unit,
     open: (Entry) -> Unit,
 ) {
@@ -125,9 +127,9 @@ internal fun MainScreen(
             if (entry != null) {
                 Detail(entry, model.busy, { model.copy(entry) }, { save(entry) }, { open(entry) })
             } else when (page) {
-                Page.HOME -> Home(model, uploadClipboard, pickImage, pickFile) { page = Page.SETTINGS }
+                Page.HOME -> Home(model, uploadClipboard, downloadClipboard, pickImage, pickFile) { page = Page.SETTINGS }
                 Page.HISTORY -> HistoryScreen(model)
-                Page.SETTINGS -> SettingsScreen(model)
+                Page.SETTINGS -> SettingsScreen(model, addTile)
             }
         }
     }
@@ -185,6 +187,7 @@ private fun Status(model: SyncViewModel) {
 private fun Home(
     model: SyncViewModel,
     upload: () -> Unit,
+    download: () -> Unit,
     image: () -> Unit,
     file: () -> Unit,
     settings: () -> Unit,
@@ -221,7 +224,7 @@ private fun Home(
             else -> "${remote.kind.label} · ${remote.text.ifBlank { remote.dataName.orEmpty() }}"
         }) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = model::download, enabled = enabled) { Text("下载") }
+                Button(onClick = download, enabled = enabled) { Text("下载") }
                 TextButton(onClick = model::refresh, enabled = enabled) { Text("刷新") }
             }
         }
@@ -229,7 +232,7 @@ private fun Home(
 }
 
 @Composable
-private fun SettingsScreen(model: SyncViewModel) {
+private fun SettingsScreen(model: SyncViewModel, addTile: ((Direction) -> Unit)?) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Panel("服务器连接") {
@@ -250,7 +253,12 @@ private fun SettingsScreen(model: SyncViewModel) {
                 Button(onClick = model::saveConnection, enabled = !model.busy) { Text("保存") }
             }
         }
-        Panel("快捷磁贴", "下拉快捷设置，点编辑添加。") { }
+        if (addTile == null) {
+            Panel("快捷磁贴", "在快捷设置的编辑页添加「上传剪贴板」和「下载剪贴板」。") { }
+        } else Panel("快捷磁贴") {
+            OutlinedButton(onClick = { addTile(Direction.UP) }) { Text("添加「上传剪贴板」") }
+            OutlinedButton(onClick = { addTile(Direction.DOWN) }) { Text("添加「下载剪贴板」") }
+        }
     }
 }
 

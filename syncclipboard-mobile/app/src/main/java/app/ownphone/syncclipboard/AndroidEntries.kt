@@ -2,10 +2,13 @@ package app.ownphone.syncclipboard
 
 import android.annotation.SuppressLint
 import android.app.PendingIntent
+import android.app.StatusBarManager
 import android.content.ActivityNotFoundException
 import android.content.ClipboardManager
+import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -92,9 +95,28 @@ class MainActivity : SyncActivity() {
             SyncTheme {
                 MainScreen(model,
                     uploadClipboard = { model.updateLocal(readClipboard()); model.upload(model.local) },
+                    downloadClipboard = { model.download(::hasWindowFocus) },
                     pickImage = { imagePicker.launch("image/*") },
                     pickFile = { filePicker.launch(arrayOf("*/*")) },
+                    addTile = if (Build.VERSION.SDK_INT >= 33) ::requestTile else null,
                     save = ::saveFile, open = ::openFile)
+            }
+        }
+    }
+
+    @androidx.annotation.RequiresApi(33)
+    private fun requestTile(direction: Direction) {
+        val tile = if (direction == Direction.UP) UploadTileService::class.java else DownloadTileService::class.java
+        val label = getString(if (direction == Direction.UP) R.string.upload_tile else R.string.download_tile)
+        val icon = if (direction == Direction.UP) R.drawable.ic_upload else R.drawable.ic_download
+        val statusBar = getSystemService(StatusBarManager::class.java)
+        statusBar.requestAddTileService(ComponentName(this, tile), label, Icon.createWithResource(this, icon), mainExecutor) { result ->
+            when (result) {
+                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> model.show("已添加「$label」")
+                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> model.show("「$label」已在快捷设置中")
+                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_NOT_ADDED -> Unit
+                StatusBarManager.TILE_ADD_REQUEST_ERROR_REQUEST_IN_PROGRESS -> model.show("请先完成当前的添加请求")
+                else -> model.show("未能添加「$label」，可在下拉快捷设置中手动添加", true)
             }
         }
     }
@@ -138,7 +160,10 @@ class TileActivity : ShortcutActivity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) model.startShortcut(direction, ::readClipboard)
+        if (hasFocus) model.startShortcut {
+            if (direction == Direction.DOWN) model.download(::hasWindowFocus)
+            else model.upload(readClipboard())
+        }
     }
 }
 
@@ -148,8 +173,9 @@ class ShareActivity : ShortcutActivity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (!hasFocus) return
-        model.startShortcut(direction) {
-            try { sharedSource(intent) } catch (_: RuntimeException) { Source.Unsupported }
+        model.startShortcut {
+            val source = try { sharedSource(intent) } catch (_: RuntimeException) { Source.Unsupported }
+            model.upload(source)
         }
     }
 

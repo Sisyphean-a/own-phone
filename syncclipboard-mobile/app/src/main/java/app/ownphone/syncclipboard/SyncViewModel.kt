@@ -101,18 +101,34 @@ internal class SyncViewModel(private val application: Application) : AndroidView
         }
     }
 
-    fun download() = runAction("下载失败，请重试") {
+    fun download(hasFocus: () -> Boolean) = runAction("下载失败，请重试") {
         val result = io { transfers.download(configured()) }
+        val entry = requireNotNull(result.entry)
         remote = result.profile
-        selected = result.entry
-        show("下载成功")
+        selected = entry
         reloadHistory()
+        if (entry.kind != Kind.TEXT) {
+            show("下载成功")
+        } else {
+            // 手动拉取完成后仅在当前窗口仍有焦点时回贴，避免切到其他应用后覆盖剪贴板。
+            try {
+                val clip = if (hasFocus()) createClip(entry) else null
+                if (clip != null && hasFocus()) {
+                    writeClipboard(clip)
+                    show("已下载并复制到剪贴板")
+                } else {
+                    show("已下载，回到本页可复制")
+                }
+            } catch (e: Exception) {
+                fail(e, "无法复制到剪贴板") { reason -> "已下载，$reason" }
+            }
+        }
     }
 
-    fun startShortcut(direction: Direction, source: () -> Source?) {
+    fun startShortcut(action: () -> Unit) {
         if (startedShortcut) return
         startedShortcut = true
-        if (direction == Direction.DOWN) download() else upload(source())
+        action()
     }
 
     fun setQuery(value: String) {
@@ -150,16 +166,21 @@ internal class SyncViewModel(private val application: Application) : AndroidView
     }
 
     fun copy(entry: Entry) = runAction("无法复制到剪贴板，可尝试保存文件") {
-        val clip = when (entry.kind) {
-            Kind.TEXT -> ClipData.newPlainText("SyncClipboard", io { readClipboardText(entry) })
-            Kind.IMAGE -> ClipData(entry.name, arrayOf(entry.mime), ClipData.Item(getUri(entry)))
-            else -> throw SyncFailure("文件可以保存或打开，不复制到剪贴板")
-        }
+        writeClipboard(createClip(entry))
+        show("已复制到手机剪贴板")
+    }
+
+    private suspend fun createClip(entry: Entry): ClipData = when (entry.kind) {
+        Kind.TEXT -> ClipData.newPlainText("SyncClipboard", io { readClipboardText(entry) })
+        Kind.IMAGE -> ClipData(entry.name, arrayOf(entry.mime), ClipData.Item(getUri(entry)))
+        else -> throw SyncFailure("文件可以保存或打开，不复制到剪贴板")
+    }
+
+    private fun writeClipboard(clip: ClipData) {
         if (Build.VERSION.SDK_INT >= 33) {
             clip.description.extras = PersistableBundle().apply { putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true) }
         }
         application.getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
-        show("已复制到手机剪贴板")
     }
 
     fun getUri(entry: Entry): Uri {
@@ -206,10 +227,11 @@ internal class SyncViewModel(private val application: Application) : AndroidView
         }
     }
 
-    private fun fail(e: Exception, fallback: String) {
+    private fun fail(e: Exception, fallback: String, message: (String) -> String = { it }) {
         if (e is CancellationException) throw e
         Log.w("SyncClipboard", "$fallback：${e.javaClass.simpleName}")
-        show(if (e is SyncFailure) e.message ?: fallback else fallback, true)
+        val reason = if (e is SyncFailure) e.message ?: fallback else fallback
+        show(message(reason), true)
     }
 
     private suspend fun <T> io(action: () -> T): T = withContext(Dispatchers.IO) { action() }
